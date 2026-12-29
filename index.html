@@ -3,11 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#10b981">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <title>La Mia Carriera — Tracker Partite di Calcio</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -295,10 +290,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
             <h2 class="text-base sm:text-lg font-bold tracking-tight">Andamento Generale</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gol, assist e voto partita per partita (ordine cronologico)</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gol fatti e subiti dalla squadra partita per partita (ordine cronologico)</p>
           </div>
           <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold self-start">
-            <button data-chart-mode="ga" class="chart-mode-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">Gol & Assist</button>
+            <button data-chart-mode="ga" class="chart-mode-btn px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm transition-all">Gol fatti / subiti</button>
             <button data-chart-mode="rating" class="chart-mode-btn px-3 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">Voto</button>
           </div>
         </div>
@@ -870,7 +865,6 @@
     function getTeamColor(team) {
       if (!team) return '#64748b';
       if (teamColors[team]) return teamColors[team];
-      // Assegnazione deterministica dalla palette
       let hash = 0;
       for (let i = 0; i < team.length; i++) hash = team.charCodeAt(i) + ((hash << 5) - hash);
       return PALETTE[Math.abs(hash) % PALETTE.length];
@@ -907,7 +901,6 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) matches = parsed;
         } else {
-          // Migrazione da v1 se presente, altrimenti demo
           const v1 = localStorage.getItem('careerMatch_matches_v1');
           if (v1) {
             const p1 = JSON.parse(v1);
@@ -1184,8 +1177,8 @@
       const datasets = chartMode === 'ga'
         ? [
             {
-              label: 'Gol',
-              data: sorted.map(m => Number(m.goals) || 0),
+              label: 'Gol fatti squadra',
+              data: sorted.map(m => Number(m.goalsFor) || 0),
               borderColor: '#10b981',
               backgroundColor: 'rgba(16, 185, 129, 0.15)',
               borderWidth: 2.5,
@@ -1198,10 +1191,10 @@
               pointHoverRadius: 7
             },
             {
-              label: 'Assist',
-              data: sorted.map(m => Number(m.assists) || 0),
-              borderColor: '#0ea5e9',
-              backgroundColor: 'rgba(14, 165, 233, 0.1)',
+              label: 'Gol subiti squadra',
+              data: sorted.map(m => Number(m.goalsAgainst) || 0),
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.10)',
               borderWidth: 2.5,
               tension: 0.35,
               fill: false,
@@ -1311,7 +1304,6 @@
         }).join('');
       }
 
-      // Grafico comparativo stagioni
       const isDark = document.documentElement.classList.contains('dark');
       const gridColor = isDark ? 'rgba(148, 163, 184, 0.12)' : 'rgba(15, 23, 42, 0.07)';
       const tickColor = isDark ? '#94a3b8' : '#64748b';
@@ -1868,7 +1860,6 @@
       renderAll();
     });
 
-    // Filtri globali
     ['globalSeason', 'globalCompetition', 'globalOutcome', 'globalDateFrom', 'globalDateTo'].forEach(id => {
       document.getElementById(id).addEventListener('change', renderAll);
     });
@@ -1888,7 +1879,6 @@
       showToast('Filtri reimpostati');
     });
 
-    // Switch grafico andamento
     document.querySelectorAll('.chart-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         chartMode = btn.dataset.chartMode;
@@ -1904,13 +1894,11 @@
       });
     });
 
-    // Filtri locali storico
     ['filterSearch', 'filterVenue', 'filterSurface'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => renderHistory(getGlobalScopedMatches()));
       document.getElementById(id).addEventListener('change', () => renderHistory(getGlobalScopedMatches()));
     });
 
-    // Ordinamento colonne
     document.querySelectorAll('[data-sort]').forEach(th => {
       th.addEventListener('click', () => {
         const key = th.dataset.sort;
@@ -1920,7 +1908,6 @@
       });
     });
 
-    // Backup Modal
     const backupModal = document.getElementById('backupModal');
     document.getElementById('btnOpenBackup').addEventListener('click', () => backupModal.classList.remove('hidden'));
     document.getElementById('btnCloseBackupModal').addEventListener('click', () => backupModal.classList.add('hidden'));
